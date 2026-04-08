@@ -14,7 +14,7 @@ public class Tests
     public void Setup()
     {
         driver = new ChromeDriver();
-        driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(2);
+        driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(3);
         wait = new WebDriverWait(driver, TimeSpan.FromSeconds(3));
     }
 
@@ -81,7 +81,7 @@ public class Tests
     public void OutAccauntTest() // Тест для Desktop
     {
         Login();
-        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+        wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
 
         var avatar = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector("[data-tid='Avatar']")));
         avatar.Click();
@@ -105,24 +105,27 @@ public class Tests
     }
 
     [Test]
-    public void CreateEvent()
+    public void CreateEvent() //Тест для Desktop
     {
         Login();
         driver.Navigate().GoToUrl("https://staff-testing.testkontur.ru/events");
-        Thread.Sleep(2000);
-        var createbutton = driver.FindElement(By.CssSelector("button[type='button'][tabindex='0']"));
-        createbutton.Click();
-        Thread.Sleep(5000);
+        wait.Until(d => d.Title == "Мероприятия");
+        
+        var createButton = driver.FindElement(By.CssSelector("button[type='button'][tabindex='0']"));
+        createButton.Click();
+        
         var name = driver.FindElement(By.XPath("//textarea[@maxlength='100' and @rows='1']"));
         name.SendKeys("testi23940");
+
+        var allDay =  driver.FindElement(By.CssSelector("[data-tid='AllDay']"));
+        allDay.Click();
+        
         var inn = driver.FindElement(By.CssSelector("input[placeholder='Введите ИНН'][type='text']"));
         inn.SendKeys("766574383322");
-        var date1 = driver.FindElement(By.CssSelector("span[inputmode='numeric'][tabindex='0']"));
-        date1.SendKeys("14.04.2028");
-        var date2 = driver.FindElement(By.XPath("//span[@inputmode='numeric' and @tabindex='0']"));
-        date2.SendKeys("29.07.2029");
-        var button = driver.FindElement(By.XPath("//button[@type='button' and @tabindex='0']"));
+        
+        var button = wait.Until(ExpectedConditions.ElementToBeClickable(By.XPath("//div[contains(@class,'react-ui-kjmqya')]//button[.//span[normalize-space()='Создать']]")));
         button.Click();
+        
         var title = wait.Until(ExpectedConditions.ElementIsVisible(By.XPath("//*[contains(text(), 'Управление мероприятием')]")));
         Assert.That(title.Text, Does.Contain("Управление мероприятием"), "Мероприятие не создалось");
     }
